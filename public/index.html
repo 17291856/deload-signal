@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deload Signal — training signals with evidence</title>
+<meta name="description" content="An AI-agent training companion for Hevy. Detects overload, stagnation and neglected lifts, shows its reasoning, and never writes back without your approval.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">◐</span> Deload Signal</div>
+  <nav>
+    <a href="#brief">Brief</a><a href="#signals">Signals</a><a href="#proposals">Proposals</a>
+    <button id="connectBtn" class="btn primary">Connect Hevy</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Hevy Labs · Best AI &amp; Agents</p>
+    <h1>Your training is sending signals.<br>We show the evidence.</h1>
+    <p class="sub">Deload Signal reads your Hevy history, detects load spikes, stalled lifts and
+    neglected muscle groups, and proposes next-session adjustments — every claim cites the
+    numbers behind it, and nothing is written back until you approve.</p>
+    <div class="cta">
+      <button id="connectBtn2" class="btn primary big">Connect Hevy account</button>
+      <button id="demoBtn" class="btn big">View demo data</button>
+    </div>
+    <p id="status" class="status">Showing demo data — 9 weeks of mock training. Connect Hevy to see your own signals.</p>
+  </section>
+
+  <section id="signals" class="grid stats"></section>
+
+  <section id="brief">
+    <h2>Agent brief</h2>
+    <p class="hint">Deterministic analytics first. Each line states what changed, the evidence, and the next step.</p>
+    <div id="briefList" class="cards"></div>
+  </section>
+
+  <section id="proposals">
+    <h2>Proposed adjustments</h2>
+    <p class="hint">Diffs, not decisions. Approve or reject — only approved changes are written back to Hevy.</p>
+    <div id="proposalList" class="cards"></div>
+  </section>
+
+  <section class="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><strong>Connect</strong> — OAuth scopes read-workout, modify-routine, read-exercise. Token exchange happens server-side; the client secret never reaches your browser.</li>
+      <li><strong>Compute</strong> — weekly tonnage, acute:chronic workload ratio, estimated-1RM stagnation, days since each lift was trained.</li>
+      <li><strong>Explain</strong> — the brief cites the exact numbers behind every signal.</li>
+      <li><strong>Approve</strong> — routine tweaks are shown as diffs. You stay in control of every change.</li>
+    </ol>
+    <p class="hint">No user data is used to train models. Demo mode runs entirely in your browser.</p>
+  </section>
+</main>
+
+<footer>Deload Signal · Built for Hevy Labs · Not affiliated with Hevy</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
