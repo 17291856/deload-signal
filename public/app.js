@@ -16,9 +16,9 @@ function connect() {
 }
 $('connectBtn').addEventListener('click', connect);
 $('connectBtn2').addEventListener('click', connect);
-$('demoBtn').addEventListener('click', () => render(mockWorkouts(), 'Demo data — 9 weeks of mock training.'));
+$('demoBtn').addEventListener('click', () => render(mockWorkouts(), 'Demo data — 9 weeks of mock training.', false));
 
-function render(workouts, statusText) {
+function render(workouts, statusText, connected = false) {
   const names = { ...NAMES };
   for (const w of workouts) for (const e of w.exercises ?? []) names[e.exercise_template_id] ??= e.title ?? e.exercise_template_id;
   const signals = computeSignals(workouts);
@@ -51,16 +51,53 @@ function render(workouts, statusText) {
   $('proposalList').innerHTML = proposals.length ? proposals.map((p, i) => `
     <article class="card proposal"><div><span class="tag">${esc(p.change)}</span>
       <h3>${esc(p.detail)}</h3><div class="evidence">${esc(p.reason)} · requires your approval</div></div>
+      <div class="evidence apply-status" aria-live="polite"></div>
       <div class="acts"><button class="btn approve" data-i="${i}">Approve</button>
       <button class="btn reject" data-i="${i}">Reject</button></div></article>`).join('')
     : '<article class="card">No adjustments proposed right now.</article>';
 
-  document.querySelectorAll('#proposalList button').forEach((btn) => btn.addEventListener('click', () => {
+  document.querySelectorAll('#proposalList button').forEach((btn) => btn.addEventListener('click', async () => {
     const card = btn.closest('.card');
-    card.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-    btn.textContent = btn.classList.contains('approve') ? 'Approved ✓' : 'Rejected';
-    if (btn.classList.contains('approve') && !sessionStorage.getItem('hevy_connected')) {
+    const proposal = proposals[Number(btn.dataset.i)];
+    const note = card.querySelector('.apply-status');
+    if (!btn.classList.contains('approve')) {
+      card.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      btn.textContent = 'Rejected';
+      note.textContent = 'Rejected — nothing was written to Hevy.';
+      return;
+    }
+    if (!connected) {
+      card.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      btn.textContent = 'Approved ✓';
       $('status').textContent = 'Approved in demo mode — connect Hevy to write this change back to your routine.';
+      note.textContent = 'Demo approval only — nothing was written.';
+      return;
+    }
+    if (proposal.change === 'deload-week') {
+      card.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      btn.textContent = 'Approved ✓';
+      note.textContent = 'Deload week is advice only — adjust weights in Hevy yourself; nothing was written automatically.';
+      return;
+    }
+    card.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    btn.textContent = 'Writing…';
+    note.textContent = 'Writing the approved change to your Hevy routine…';
+    try {
+      const res = await fetch('/api/apply', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ change: proposal.change, exerciseTemplateId: proposal.exerciseTemplateId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? `apply failed (${res.status})`);
+      btn.textContent = 'Written ✓';
+      note.textContent = `Written to ${data.routineTitle ?? 'your routine'}: added ${data.addedSet.weight_kg} kg × ${data.addedSet.reps} (85% of ${data.topWeightKg} kg top weight).`;
+      $('status').textContent = `Approved change written to ${data.routineTitle ?? 'your Hevy routine'} and verified.`;
+    } catch (err) {
+      btn.textContent = 'Approve';
+      card.querySelectorAll('button').forEach((b) => { b.disabled = false; });
+      note.textContent = `Not written: ${err.message}`;
+      $('status').textContent = 'The approved change was not written — see the proposal card for the reason.';
     }
   }));
 }
@@ -73,7 +110,7 @@ async function loadConnected() {
     if (!res.ok) throw new Error(String(res.status));
     const data = await res.json();
     sessionStorage.setItem('hevy_connected', '1');
-    render(data.workouts, `Connected as ${data.username ?? 'Hevy user'} — showing your real training signals.`);
+    render(data.workouts, `Connected as ${data.username ?? 'Hevy user'} — showing your real training signals.`, true);
     history.replaceState(null, '', location.pathname);
     return true;
   } catch {

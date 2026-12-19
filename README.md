@@ -38,12 +38,16 @@ Community Choice (€1,500).
 
 ## Status
 
-Frontend live-ready: static dashboard in `public/` (demo data renders
-without an account), Vercel serverless OAuth callback + workout proxy in
+Live at https://deload-signal-ivan-dc02.vercel.app — static dashboard in
+`public/` (demo data renders without an account), Vercel serverless
+OAuth callback + workout proxy + approve-before-write endpoint in
 `api/`, three screenshots in `docs/screenshots/`, submission copy in
 `docs/submission-copy.md`. OAuth app registered (Development, scopes
-read-workout / modify-routine / read-exercise). Not deployed, not
-submitted yet — see `docs/deploy.md` for the remaining steps.
+read-workout / modify-routine / read-exercise) and real-account connect
+verified 2026-12-19. Write-back is implemented for add-backoff-set
+proposals (server re-derives the proposal, PUTs the routine, verifies
+by re-reading); deload-week stays advice-only. Not yet verified against
+a live routine — the test account has no routines. Not submitted yet.
 
 ## Layout
 
