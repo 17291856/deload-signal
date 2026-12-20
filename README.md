@@ -22,9 +22,8 @@ Community Choice (€1,500).
 
 ## What it does
 
-1. Connect Hevy via OAuth (scopes: read-workout, read-routine,
-   read-exercise; modify-routine only requested when the user enables
-   write-back).
+1. Connect Hevy via OAuth (scopes: read-workout, modify-routine,
+   read-exercise; routine changes are only written after user approval).
 2. Pull workouts + exercise history, compute per-exercise and
    per-muscle-group signals:
    - volume trend (4-week rolling tonnage and set count)
@@ -47,7 +46,9 @@ read-workout / modify-routine / read-exercise) and real-account connect
 verified 2026-12-19. Write-back is implemented for add-backoff-set
 proposals (server re-derives the proposal, PUTs the routine, verifies
 by re-reading); deload-week stays advice-only. Not yet verified against
-a live routine — the test account has no routines. Not submitted yet.
+a live routine — the test account has no routines. Submitted to Hevy
+Labs via Typeform on 2026-12-19 (Asia/Taipei); confirmation received.
+Winners are scheduled to be announced on 2027-01-20.
 
 ## Layout
 
@@ -71,5 +72,6 @@ node src/demo.js
 - OAuth app works for up to 10 accounts before review; judges test with
   their own accounts.
 - No user data used to train models; no secrets in repo or submission.
-- Submission needs: live link, repo, three screenshots, Typeform entry
-  before 2027-01-16 23:59 PST (2027-01-17 15:59 Asia/Taipei).
+- Submission (live link, repo, three screenshots, Typeform entry) was
+  completed on 2026-12-19, ahead of the 2027-01-16 23:59 PST deadline
+  (2027-01-17 15:59 Asia/Taipei).
